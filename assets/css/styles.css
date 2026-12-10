@@ -1674,7 +1674,12 @@ summary:hover > span:first-child:not(.service-number) {
   .service-detail summary {
     grid-template-columns: 24px minmax(0, 1fr) 32px;
     gap: 12px;
+    align-items: start;
     padding-block: var(--space-3);
+  }
+  .service-detail summary > .service-number {
+    padding: 0;
+    min-height: 0;
   }
   .service-number {
     font-size: 11px;
@@ -1896,9 +1901,6 @@ summary:hover > span:first-child:not(.service-number) {
   }
   .service-name {
     font-size: 21px;
-  }
-  .service-detail summary {
-    gap: var(--space-1);
   }
   .service-content {
     padding-left: var(--space-4);

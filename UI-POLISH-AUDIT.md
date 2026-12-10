@@ -7,7 +7,7 @@ Reviewed 14 November 2026. Changes remain local and uncommitted. Nothing was pus
 - Working directory and Git root: `/home/odena/Documents/Persy/KENTARA TECHNOLOGIES Archive/Kentara Official Website`.
 - Branch: `feature/native-project-intake`.
 - Remote: `https://github.com/Kentara-Technologies/Kentara-Official-Website`.
-- Starting worktree: modified `about.html`, `assets/css/styles.css`, `assets/images/odosa-enaruero.jpg`, `assets/js/main.js`, `index.html`, `services.html`, and `start-project.html`; untracked `FORMSPREE-SETUP.md`.
+- Starting worktree: modified `about.html`, `assets/css/styles.css`, `assets/images/team/odosa-enaruero.jpg`, `assets/js/main.js`, `index.html`, `services.html`, and `start-project.html`; untracked `FORMSPREE-SETUP.md`.
 - Worked directly in that checkout. Saved a starting baseline under `/tmp/kentara-polish-20261114/baseline`.
 - Hash comparisons confirm that `index.html`, `about.html`, `services.html`, the founder portrait, and `FORMSPREE-SETUP.md` retain their starting contents. The Start a Project metadata, field names/order, endpoint and original field attributes were preserved.
 

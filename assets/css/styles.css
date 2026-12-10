@@ -1262,6 +1262,72 @@ summary:hover > span:first-child:not(.service-number) {
   font-size: 16px;
   padding-bottom: var(--space-3);
 }
+/* Lotu product introduction stays inside Kentara's shared corporate frame. */
+.lotu-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-6);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+.lotu-logo-panel { min-width: 0; }
+.lotu-logo {
+  width: min(100%, 420px);
+  height: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.lotu-copy > .status-badge { margin-top: 0; }
+.lotu-copy h2 { margin-top: var(--space-3); }
+.lotu-copy > p { margin-top: var(--space-3); }
+.lotu-copy .lotu-tagline {
+  font: 600 28px/1.4 var(--font-heading);
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+.lotu-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.lotu-paths section {
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--space-3);
+}
+.lotu-paths h3 { font-size: 21px; }
+.lotu-paths p { font-size: 16px; margin-top: var(--space-2); }
+.lotu-copy .lotu-attribution { font-size: 14px; font-weight: 600; }
+.products-preview { padding-block: var(--space-8); }
+.product-preview-grid {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+.lotu-preview-logo { width: 180px; height: auto; object-fit: contain; }
+.product-preview-grid h2 { font-size: 32px; }
+.product-preview-name { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
+.product-preview-name .status-badge { margin-top: 0; }
+.product-preview-grid p { margin-top: 12px; font-size: 16px; }
+.product-preview-grid .product-preview-tagline { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.product-preview-grid .text-link { margin-top: 16px; }
+.product-about-link { display: flex; width: fit-content; margin-top: 16px; }
+@media (max-width: 959px) {
+  .lotu-feature { grid-template-columns: 1fr; padding: var(--space-4); gap: var(--space-4); }
+  .lotu-logo { max-width: 320px; }
+}
+@media (max-width: 700px) {
+  .products-preview { padding-block: var(--space-6); }
+  .product-preview-grid { grid-template-columns: 1fr; gap: var(--space-3); }
+  .lotu-preview-logo { width: 144px; }
+  .lotu-feature { padding: var(--space-3); }
+  .lotu-copy .lotu-tagline { font-size: 24px; }
+  .lotu-paths { grid-template-columns: 1fr; }
+}
 /* Shared footer. */
 .site-footer {
   padding: 0 0 var(--space-4);

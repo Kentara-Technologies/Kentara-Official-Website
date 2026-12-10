@@ -124,7 +124,7 @@ try {
   const metrics = [];
   for (const width of [1440, 390, 320, 768, 960]) {
     await viewport(width, width < 700 ? 844 : 1000);
-    for (const page of ["index.html", "about.html", "services.html", "start-project.html", "privacy.html"]) {
+    for (const page of ["index.html", "about.html", "services.html", "start-project.html", "privacy.html", "products.html"]) {
       await navigate(page);
       const layout = await evaluate(`(() => {
         const buttons = [...document.querySelectorAll('.btn-primary,.btn-secondary')].filter(el => el.getClientRects().length);
@@ -138,6 +138,10 @@ try {
       check(`${page} at ${width}px: comfortable CTA targets`, layout.buttons.every((button) => button.height >= 44));
       check(`${page} at ${width}px: no broken local images`, layout.brokenImages.length === 0);
       check(`${page} at ${width}px: no field overflow`, layout.fieldOverflow === 0);
+      check(`${page} at ${width}px: shared navigation order`, await evaluate("[...document.querySelectorAll('.desktop-nav .nav-link')].map(el=>el.textContent.trim()).join('|')==='Home|Services|Products|About' && [...document.querySelectorAll('.mobile-nav-link')].map(el=>el.textContent.trim()).join('|')==='Home|Services|Products|About'"));
+      check(`${page} at ${width}px: correct active navigation`, await evaluate(`(() => {const expected=${JSON.stringify(page)};const links=[...document.querySelectorAll('.nav-link,.mobile-nav-link')];return links.every(el=>(el.getAttribute('aria-current')==='page')===(el.getAttribute('href')===expected)) && document.querySelector('.header-cta a').getAttribute('href')==='start-project.html#project-intake';})()`));
+      check(`${page} at ${width}px: Products footer link`, await evaluate("!!document.querySelector('nav[aria-label=\"Footer navigation\"] a[href=\"products.html\"]')"));
+
       if (width === 1440 || width === 390) {
         if (width === 1440) await writeFile(join(output, `${page.replace('.html','')}-rendered.txt`), await evaluate("document.body.innerText"));
         await screenshot(`${page.replace('.html','')}-${width}-top`);
@@ -271,6 +275,27 @@ try {
   await evaluate("document.querySelector('.payment-guidance').scrollIntoView({block:'start',behavior:'instant'})");
   await screenshot("payment-guidance-390");
   check("form links to the Kentara privacy notice", await evaluate("document.querySelector('.form-privacy a').getAttribute('href')==='privacy.html'"));
+  await viewport(1440, 1000);
+  await navigate("products.html");
+  check("Products logo retains intrinsic and display proportions", await evaluate("(() => {const img=document.querySelector('.lotu-logo'),r=img.getBoundingClientRect();return img.complete && img.naturalWidth===1080 && img.naturalHeight===1080 && Math.abs(r.width-r.height)<1 && getComputedStyle(img).objectFit==='contain';})()"));
+  check("Products positioning and status", await evaluate("document.querySelector('main').innerText.includes('Coming Soon') && document.querySelector('main').innerText.includes('Better connections. More opportunities.') && document.querySelector('main').innerText.includes('A product by Kentara Technologies') && document.querySelectorAll('.lotu-paths h3').length===2 && document.querySelectorAll('main form').length===0"));
+  check("Products metadata and canonical", await evaluate("document.title==='Products | Lotu by Kentara Technologies' && document.querySelector('link[rel=canonical]').href==='https://www.kentaratech.com/products.html' && document.querySelector('meta[property=\"og:url\"]').content==='https://www.kentaratech.com/products.html'"));
+  check("Products structured data", await evaluate("JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent)['@graph'].some(item=>item['@type']==='WebPage' && item.url==='https://www.kentaratech.com/products.html')"));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  check("Products respects reduced motion", await evaluate("getComputedStyle(document.querySelector('.lotu-feature')).animationName==='none'"));
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  await navigate("index.html");
+  check("homepage preview follows process and precedes Flex", await evaluate("document.querySelector('.products-preview').previousElementSibling.querySelector('.process-grid')!==null && document.querySelector('.products-preview').nextElementSibling.querySelector('.flex-intro')!==null && document.querySelector('.products-preview a').getAttribute('href')==='products.html'"));
+  await evaluate("document.querySelector('.products-preview').scrollIntoView({block:'center',behavior:'instant'})");
+  await screenshot("lotu-home-preview-1440");
+  await viewport(390, 844);
+  await evaluate("document.querySelector('.products-preview').scrollIntoView({block:'start',behavior:'instant'})");
+  await screenshot("lotu-home-preview-390");
+  check("homepage preview logo loads and retains proportions", await evaluate("(() => {const img=document.querySelector('.lotu-preview-logo'),r=img.getBoundingClientRect();return img.complete && img.naturalWidth===1080 && Math.abs(r.width-r.height)<1;})()"));
+  await navigate("about.html");
+  check("About links to Products", await evaluate("document.querySelector('.product-about-link').getAttribute('href')==='products.html'"));
+  const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
+  check("Products appears once in sitemap", sitemap.split('https://www.kentaratech.com/products.html').length===2);
   check("no uncaught browser JavaScript exceptions", errors.length === 0);
   check("no live Formspree requests reached the network", liveFormspreeRequests === 0);
   await writeFile(join(output, "results.json"), JSON.stringify({ passed: results.length, results, metrics, errors, liveFormspreeRequests, offlineAssets: process.env.KENTARA_QA_OFFLINE === "1" }, null, 2));

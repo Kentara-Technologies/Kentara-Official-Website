@@ -18,7 +18,7 @@
     full_name: "Please enter your full name.",
     email: "Please enter your email address.",
     phone: "Please enter your phone or WhatsApp number.",
-    service_needed: "Please choose a service, or select ‘Not sure yet’.",
+    service_needed: "Please choose a service, or select ‘Not Sure Yet’.",
     project_challenge: "Please tell us a little about your idea or challenge.",
   };
   let submitting = false;

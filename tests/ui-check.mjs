@@ -121,6 +121,15 @@ try {
     const { data } = await send("Page.captureScreenshot", { format: "png", ...options });
     await writeFile(join(output, `${name}.png`), Buffer.from(data, "base64"));
   };
+  const serviceNames = [
+    "Websites & E-commerce", "Custom Software Development",
+    "Cloud & Infrastructure", "Kentara Presence",
+  ];
+  const serviceOptions = [...serviceNames, "Not Sure Yet"];
+  const budgetOptions = [
+    "Below ₦350,000", "₦350,000–₦750,000", "₦750,001–₦1,500,000",
+    "₦1,500,001–₦3,000,000", "Above ₦3,000,000", "Not Sure Yet",
+  ];
   const metrics = [];
   for (const width of [1440, 390, 320, 768, 960]) {
     await viewport(width, width < 700 ? 844 : 1000);
@@ -134,6 +143,21 @@ try {
           fieldOverflow:[...document.querySelectorAll('.form-field input,.form-field select,.form-field textarea')].filter(el=>el.getBoundingClientRect().right>innerWidth).length};
       })()`);
       metrics.push(layout);
+      if (page === "index.html" || page === "services.html") {
+        const names = await evaluate("[...document.querySelectorAll('.service-name')].map(el => el.textContent.trim())");
+        check(`${page} at ${width}px: service names and order match the catalogue`, JSON.stringify(names) === JSON.stringify(serviceNames));
+      }
+      if (page === "services.html") {
+        const prices = await evaluate("[...document.querySelectorAll('.service-title .service-subtitle')].map(el => el.textContent.trim())");
+        check(`Services at ${width}px: pricing is visible in each summary`, JSON.stringify(prices) === JSON.stringify(["Starting at ₦350,000", "Custom Quote", "Custom Quote", "Starting at ₦150,000"]));
+      }
+      if (page === "start-project.html") {
+        for (const [id, expected] of [["service-needed", serviceOptions], ["estimated-budget", budgetOptions]]) {
+          const options = await evaluate(`[...document.getElementById('${id}').options].slice(1).map(option => [option.label, option.value])`);
+          check(`${id} at ${width}px: correct dropdown labels and values`, JSON.stringify(options) === JSON.stringify(expected.map(value => [value, value])));
+        }
+      }
+
       check(`${page} at ${width}px: no horizontal document overflow`, layout.scrollWidth <= width);
       check(`${page} at ${width}px: comfortable CTA targets`, layout.buttons.every((button) => button.height >= 44));
       check(`${page} at ${width}px: no broken local images`, layout.brokenImages.length === 0);
@@ -154,7 +178,7 @@ try {
   }
 
   const fill = () => evaluate(`(() => {
-    const values={full_name:'Kentara QA Fixture',email:'fixture@example.com',phone:'+234 800 000 0000',service_needed:'Not sure yet',project_challenge:'Local fixture: replace paper stock records and spreadsheets.',estimated_budget:'Not sure yet',payment_approach:"I'd like guidance"};
+    const values={full_name:'Kentara QA Fixture',email:'fixture@example.com',phone:'+234 800 000 0000',service_needed:'Kentara Presence',project_challenge:'Local fixture: replace paper stock records and spreadsheets.',estimated_budget:'Below ₦350,000',payment_approach:"I'd like guidance"};
     for(const [name,value] of Object.entries(values)){const field=document.querySelector('[name="'+name+'"]');field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));}
     return values;
   })()`);
@@ -296,6 +320,24 @@ try {
   check("About links to Products", await evaluate("document.querySelector('.product-about-link').getAttribute('href')==='products.html'"));
   const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
   check("Products appears once in sitemap", sitemap.split('https://www.kentaratech.com/products.html').length===2);
+  for (const service of serviceOptions) {
+    for (const budget of budgetOptions) {
+      await navigate("start-project.html");
+      await fill();
+      await evaluate(`(() => {
+        document.getElementById("service-needed").value = ${JSON.stringify(service)};
+        document.getElementById("estimated-budget").value = ${JSON.stringify(budget)};
+        window.__fixture.mode = "success";
+      })()`);
+      await submit();
+      const submission = await evaluate(`({
+        fields: window.__fixture.requests[0]?.fields,
+        accepted: !document.querySelector(".form-success").hidden
+      })`);
+      check(`Mocked enquiry accepts ${service} with ${budget}`, submission.accepted &&
+        submission.fields?.service_needed === service && submission.fields?.estimated_budget === budget);
+    }
+  }
   check("no uncaught browser JavaScript exceptions", errors.length === 0);
   check("no live Formspree requests reached the network", liveFormspreeRequests === 0);
   await writeFile(join(output, "results.json"), JSON.stringify({ passed: results.length, results, metrics, errors, liveFormspreeRequests, offlineAssets: process.env.KENTARA_QA_OFFLINE === "1" }, null, 2));

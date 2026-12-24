@@ -13,6 +13,12 @@
   if (form.dataset.enquiryReady) return;
   form.dataset.enquiryReady = "true";
 
+  const serviceSelect = form.elements.namedItem("service_needed");
+  const requestedService = new URLSearchParams(window.location.search).get("service");
+  if (requestedService === "kentara-presence" && serviceSelect && !serviceSelect.value) {
+    serviceSelect.value = "Kentara Presence";
+  }
+
   const fields = [...form.querySelectorAll(".form-field input, .form-field select, .form-field textarea")];
   const requiredMessages = {
     full_name: "Please enter your full name.",

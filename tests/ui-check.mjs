@@ -109,7 +109,7 @@ try {
   const navigate = async (page) => {
     await send("Page.navigate", { url: `${origin}/${page}` });
     for (let i = 0; i < 100; i++) {
-      if (await evaluate(`location.pathname === ${JSON.stringify(`/${page}`.split("#")[0])} && document.readyState === 'complete'`)) break;
+      if (await evaluate(`location.pathname === ${JSON.stringify(new URL(page, origin).pathname)} && document.readyState === 'complete'`)) break;
       await sleep(100);
     }
     await evaluate("document.fonts.ready.then(() => true)");
@@ -126,14 +126,18 @@ try {
     "Cloud & Infrastructure", "Kentara Presence",
   ];
   const serviceOptions = [...serviceNames, "Not Sure Yet"];
-  const budgetOptions = [
-    "Below ₦350,000", "₦350,000–₦750,000", "₦750,001–₦1,500,000",
-    "₦1,500,001–₦3,000,000", "Above ₦3,000,000", "Not Sure Yet",
+  const budgetLabels = [
+    "Below ₦350,000", "₦350,000–₦750,000", "₦750,000–₦1,500,000",
+    "₦1,500,000–₦3,000,000", "Above ₦3,000,000", "Not Sure Yet",
   ];
+  // The existing Formspree values have distinct boundaries for the middle ranges.
+  const budgetOptions = budgetLabels.map((label, index) =>
+    index === 2 ? "₦750,001–₦1,500,000" :
+    index === 3 ? "₦1,500,001–₦3,000,000" : label);
   const metrics = [];
   for (const width of [1440, 390, 320, 768, 960]) {
     await viewport(width, width < 700 ? 844 : 1000);
-    for (const page of ["index.html", "about.html", "services.html", "start-project.html", "privacy.html", "products.html"]) {
+    for (const page of ["index.html", "about.html", "services.html", "start-project.html", "privacy.html", "products.html", "kentara-presence.html"]) {
       await navigate(page);
       const layout = await evaluate(`(() => {
         const buttons = [...document.querySelectorAll('.btn-primary,.btn-secondary')].filter(el => el.getClientRects().length);
@@ -149,12 +153,13 @@ try {
       }
       if (page === "services.html") {
         const prices = await evaluate("[...document.querySelectorAll('.service-title .service-subtitle')].map(el => el.textContent.trim())");
-        check(`Services at ${width}px: pricing is visible in each summary`, JSON.stringify(prices) === JSON.stringify(["Starting at ₦350,000", "Custom Quote", "Custom Quote", "Starting at ₦150,000"]));
+        check(`Services at ${width}px: pricing is visible in each summary`, JSON.stringify(prices) === JSON.stringify(["Starting at ₦350,000", "Custom Quote", "Custom Quote", "From ₦200,000"]));
       }
       if (page === "start-project.html") {
         for (const [id, expected] of [["service-needed", serviceOptions], ["estimated-budget", budgetOptions]]) {
           const options = await evaluate(`[...document.getElementById('${id}').options].slice(1).map(option => [option.label, option.value])`);
-          check(`${id} at ${width}px: correct dropdown labels and values`, JSON.stringify(options) === JSON.stringify(expected.map(value => [value, value])));
+          const labels = id === "estimated-budget" ? budgetLabels : serviceOptions;
+          check(`${id} at ${width}px: correct dropdown labels and values`, JSON.stringify(options) === JSON.stringify(expected.map((value, index) => [labels[index], value])));
         }
       }
 
@@ -163,7 +168,7 @@ try {
       check(`${page} at ${width}px: no broken local images`, layout.brokenImages.length === 0);
       check(`${page} at ${width}px: no field overflow`, layout.fieldOverflow === 0);
       check(`${page} at ${width}px: shared navigation order`, await evaluate("[...document.querySelectorAll('.desktop-nav .nav-link')].map(el=>el.textContent.trim()).join('|')==='Home|Services|Products|About' && [...document.querySelectorAll('.mobile-nav-link')].map(el=>el.textContent.trim()).join('|')==='Home|Services|Products|About'"));
-      check(`${page} at ${width}px: correct active navigation`, await evaluate(`(() => {const expected=${JSON.stringify(page)};const links=[...document.querySelectorAll('.nav-link,.mobile-nav-link')];return links.every(el=>(el.getAttribute('aria-current')==='page')===(el.getAttribute('href')===expected)) && document.querySelector('.header-cta a').getAttribute('href')==='start-project.html#project-intake';})()`));
+      check(`${page} at ${width}px: correct active navigation`, await evaluate(`(() => {const presencePage=${page === 'kentara-presence.html'};const expected=${JSON.stringify(page)};const links=[...document.querySelectorAll('.nav-link,.mobile-nav-link')];return links.every(el=>(el.getAttribute('aria-current')==='page')===(el.getAttribute('href')===expected)) && document.querySelector('.header-cta a').getAttribute('href')===(presencePage?'start-project.html?service=kentara-presence#project-intake':'start-project.html#project-intake');})()`));
       check(`${page} at ${width}px: Products footer link`, await evaluate("!!document.querySelector('nav[aria-label=\"Footer navigation\"] a[href=\"products.html\"]')"));
 
       if (width === 1440 || width === 390) {
@@ -337,6 +342,61 @@ try {
       check(`Mocked enquiry accepts ${service} with ${budget}`, submission.accepted &&
         submission.fields?.service_needed === service && submission.fields?.estimated_budget === budget);
     }
+  }
+  const presenceRoute = "kentara-presence.html";
+  const presenceEnquiry = "start-project.html?service=kentara-presence#project-intake";
+  check("Presence appears once in sitemap", sitemap.split("https://www.kentaratech.com/kentara-presence.html").length === 2);
+  const waitForPage = async (path) => {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      if (await evaluate(`location.pathname === ${JSON.stringify(path)} && document.readyState === 'complete'`)) return true;
+      await sleep(100);
+    }
+    return false;
+  };
+  for (const width of [1440, 390]) {
+    await viewport(width, width === 1440 ? 1000 : 844);
+    await navigate("index.html");
+    const spotlightSelector = "#presence-spotlight-title";
+    check(`${width}px: spotlight follows the catalogue and shows the current price`, await evaluate(`(() => {
+      const section = document.querySelector('${spotlightSelector}').closest('section');
+      return section.previousElementSibling.querySelector('.service-accordion') &&
+        section.innerText.includes('From ₦200,000') &&
+        section.querySelector('a').getAttribute('href') === ${JSON.stringify(presenceRoute)};
+    })()`));
+    await evaluate(`document.querySelector('${spotlightSelector}').closest('section').scrollIntoView({block:'center',behavior:'instant'})`);
+    await screenshot(`presence-spotlight-${width}`);
+    for (const page of ["index.html", "services.html"]) {
+      await navigate(page);
+      check(`${page} ${width}px: Presence accordion links to the dedicated page`, await evaluate(`document.querySelector('#kentara-presence .service-content a').getAttribute('href') === ${JSON.stringify(presenceRoute)}`));
+    }
+    await evaluate("document.querySelector('#kentara-presence summary').click(); document.querySelector('#kentara-presence a').click()");
+    check(`${width}px: service link opens the Presence page`, await waitForPage("/kentara-presence.html"));
+    check(`${width}px: Presence headline, price, six deliverables and metadata`, await evaluate(`(() => {
+      const canonical = 'https://www.kentaratech.com/kentara-presence.html';
+      return document.querySelector('h1').textContent === 'Kentara Presence' &&
+        document.querySelector('main').innerText.includes('From ₦200,000') &&
+        document.querySelectorAll('main .check-list > li').length === 6 &&
+        document.querySelector('link[rel="canonical"]').href === canonical &&
+        document.querySelector('meta[property="og:url"]').content === canonical &&
+        [...document.querySelectorAll('main .btn-primary')].every(link => link.getAttribute('href') === ${JSON.stringify(presenceEnquiry)});
+    })()`));
+    await evaluate("document.querySelector('main .btn-primary').click()");
+    check(`${width}px: Presence CTA opens the intake with the matching query and anchor`, await waitForPage("/start-project.html") &&
+      await evaluate("location.search === '?service=kentara-presence' && location.hash === '#project-intake'"));
+    check(`${width}px: Presence is preselected and editable`, await evaluate("document.getElementById('service-needed').value === 'Kentara Presence' && !document.getElementById('service-needed').disabled"));
+    await submit();
+    check(`${width}px: preselection does not bypass required fields`, await evaluate("window.__fixture.requests.length === 0 && document.getElementById('full-name-error') !== null"));
+    await fill();
+    await evaluate(`(() => {
+      document.getElementById('service-needed').value = ${JSON.stringify(width === 1440 ? "Kentara Presence" : "Cloud & Infrastructure")};
+      window.__fixture.mode = 'success';
+    })()`);
+    await submit();
+    check(`${width}px: mocked submission sends the selected service`, await evaluate(`window.__fixture.requests[0]?.fields.service_needed === ${JSON.stringify(width === 1440 ? "Kentara Presence" : "Cloud & Infrastructure")} && !document.querySelector('.form-success').hidden`));
+  }
+  for (const suffix of ["", "?service=unknown"]) {
+    await navigate("start-project.html" + suffix);
+    check(`Regular enquiry keeps the service placeholder with "${suffix}"`, await evaluate("document.getElementById('service-needed').value === ''"));
   }
   check("no uncaught browser JavaScript exceptions", errors.length === 0);
   check("no live Formspree requests reached the network", liveFormspreeRequests === 0);

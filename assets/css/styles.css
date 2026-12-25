@@ -449,6 +449,7 @@ body.menu-open {
 .home-hero {
   padding-top: calc(var(--space-8) + var(--space-4));
   padding-bottom: 0;
+  background-image: radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--cyan-mist) 36%, transparent), transparent 58%);
 }
 .hero-layout {
   display: grid;
@@ -477,6 +478,7 @@ body.menu-open {
   padding: var(--space-4);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 .aside-heading {
   display: flex;
@@ -541,10 +543,13 @@ body.menu-open {
 }
 /* Service disclosures — native semantics and keyboard support. */
 .service-accordion {
-  border-top: 1px solid var(--border-color);
+  display: grid;
+  gap: var(--space-1);
 }
 .service-detail {
-  border-bottom: 1px solid var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-secondary) 45%, var(--bg-primary));
   scroll-margin-top: 128px;
 }
 .service-detail summary {
@@ -554,7 +559,11 @@ body.menu-open {
   align-items: center;
   gap: var(--space-3);
   padding-block: var(--space-4);
+  padding-inline: var(--space-2);
   cursor: pointer;
+}
+.service-detail summary:focus-visible {
+  border-radius: var(--radius);
 }
 summary::-webkit-details-marker {
   display: none;
@@ -577,6 +586,11 @@ summary::-webkit-details-marker {
 .service-subtitle {
   font-size: 13px;
   color: var(--text-secondary);
+}
+.service-price {
+  color: var(--accent-cyan-hover);
+  font-size: 14px;
+  font-weight: 600;
 }
 .disclosure-icon {
   display: grid;
@@ -603,6 +617,7 @@ summary:hover > span:first-child:not(.service-number) {
 }
 .service-content {
   padding: 0 80px var(--space-4);
+  padding-inline-start: 96px;
   max-width: 840px;
 }
 .service-content p {
@@ -751,6 +766,52 @@ summary:hover > span:first-child:not(.service-number) {
 }
 .page-hero .hero-description {
   max-width: 670px;
+}
+.page-about .page-hero {
+  background-image: radial-gradient(
+    ellipse 34rem 22rem at 96% 0%,
+    transparent calc(100% - 1px),
+    color-mix(in srgb, var(--accent-cyan) 14%, transparent) calc(100% - 1px),
+    transparent 100%
+  );
+}
+.page-services .page-hero {
+  background-image: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--bg-tertiary) 55%, transparent));
+}
+.page-presence .page-hero {
+  background-image: radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--cyan-mist) 62%, transparent), transparent 67%);
+}
+.presence-spotlight {
+  background-color: color-mix(in srgb, var(--cyan-mist) 24%, var(--bg-primary));
+}
+.presence-price {
+  width: fit-content;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--cyan-mist);
+  border-radius: var(--button-radius);
+  background: color-mix(in srgb, var(--cyan-mist) 35%, var(--bg-secondary));
+  color: var(--accent-cyan-hover);
+  font-size: 20px;
+}
+.page-presence .page-hero .hero-actions {
+  margin-top: var(--space-3);
+}
+.presence-deliverables {
+  margin-top: 0;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+.presence-deliverables li::before {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--cyan-mist) 48%, var(--bg-secondary));
+  color: var(--accent-cyan-hover);
 }
 .editorial-grid {
   display: grid;
@@ -1696,7 +1757,7 @@ summary:hover > span:first-child:not(.service-number) {
     font-size: 22px;
   }
   .service-content {
-    padding: 0 0 var(--space-4) 36px;
+    padding: 0 var(--space-2) var(--space-4) 52px;
   }
   .service-content p {
     font-size: 16px;
@@ -1901,9 +1962,6 @@ summary:hover > span:first-child:not(.service-number) {
   }
   .service-name {
     font-size: 21px;
-  }
-  .service-content {
-    padding-left: var(--space-4);
   }
   .closing-cta,
   .intake-card,

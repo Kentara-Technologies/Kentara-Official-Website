@@ -123,9 +123,9 @@ try {
   };
   const serviceNames = [
     "Websites & E-commerce", "Custom Software Development",
-    "Cloud & Infrastructure", "Kentara Presence",
+    "Cloud & Infrastructure",
   ];
-  const serviceOptions = [...serviceNames, "Not Sure Yet"];
+  const serviceOptions = [...serviceNames, "Kentara Presence", "Not Sure Yet"];
   const budgetLabels = [
     "Below ₦350,000", "₦350,000–₦750,000", "₦750,000–₦1,500,000",
     "₦1,500,000–₦3,000,000", "Above ₦3,000,000", "Not Sure Yet",
@@ -150,10 +150,8 @@ try {
       if (page === "index.html" || page === "services.html") {
         const names = await evaluate("[...document.querySelectorAll('.service-name')].map(el => el.textContent.trim())");
         check(`${page} at ${width}px: service names and order match the catalogue`, JSON.stringify(names) === JSON.stringify(serviceNames));
-      }
-      if (page === "services.html") {
-        const prices = await evaluate("[...document.querySelectorAll('.service-title .service-subtitle')].map(el => el.textContent.trim())");
-        check(`Services at ${width}px: pricing is visible in each summary`, JSON.stringify(prices) === JSON.stringify(["Starting at ₦350,000", "Custom Quote", "Custom Quote", "From ₦200,000"]));
+        const prices = await evaluate("[...document.querySelectorAll('.service-title .service-price')].map(el => el.textContent.trim())");
+        check(`${page} at ${width}px: core pricing is visible in each summary`, JSON.stringify(prices) === JSON.stringify(["From ₦350,000", "Custom Quote", "Custom Quote"]));
       }
       if (page === "start-project.html") {
         for (const [id, expected] of [["service-needed", serviceOptions], ["estimated-budget", budgetOptions]]) {
@@ -355,22 +353,21 @@ try {
   };
   for (const width of [1440, 390]) {
     await viewport(width, width === 1440 ? 1000 : 844);
-    await navigate("index.html");
-    const spotlightSelector = "#presence-spotlight-title";
-    check(`${width}px: spotlight follows the catalogue and shows the current price`, await evaluate(`(() => {
-      const section = document.querySelector('${spotlightSelector}').closest('section');
-      return section.previousElementSibling.querySelector('.service-accordion') &&
-        section.innerText.includes('From ₦200,000') &&
-        section.querySelector('a').getAttribute('href') === ${JSON.stringify(presenceRoute)};
-    })()`));
-    await evaluate(`document.querySelector('${spotlightSelector}').closest('section').scrollIntoView({block:'center',behavior:'instant'})`);
-    await screenshot(`presence-spotlight-${width}`);
     for (const page of ["index.html", "services.html"]) {
-      await navigate(page);
-      check(`${page} ${width}px: Presence accordion links to the dedicated page`, await evaluate(`document.querySelector('#kentara-presence .service-content a').getAttribute('href') === ${JSON.stringify(presenceRoute)}`));
+      await navigate(page + "#kentara-presence");
+      check(`${page} ${width}px: Presence has one standalone spotlight after the core catalogue`, await evaluate(`(() => {
+        const section = document.getElementById('kentara-presence');
+        return section?.matches('section.presence-spotlight') &&
+          document.querySelectorAll('.presence-spotlight').length === 1 &&
+          section.previousElementSibling.querySelectorAll('.service-accordion .service-detail').length === 3 &&
+          section.innerText.includes('From ₦200,000') &&
+          section.querySelector('a').getAttribute('href') === ${JSON.stringify(presenceRoute)};
+      })()`));
+      await evaluate("document.getElementById('kentara-presence').scrollIntoView({block:'center',behavior:'instant'})");
+      await screenshot(`presence-spotlight-${page.replace('.html', '')}-${width}`);
+      await evaluate("document.querySelector('#kentara-presence a').click()");
+      check(`${page} ${width}px: spotlight link opens the Presence page`, await waitForPage("/kentara-presence.html"));
     }
-    await evaluate("document.querySelector('#kentara-presence summary').click(); document.querySelector('#kentara-presence a').click()");
-    check(`${width}px: service link opens the Presence page`, await waitForPage("/kentara-presence.html"));
     check(`${width}px: Presence headline, price, six deliverables and metadata`, await evaluate(`(() => {
       const canonical = 'https://www.kentaratech.com/kentara-presence.html';
       return document.querySelector('h1').textContent === 'Kentara Presence' &&

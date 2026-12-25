@@ -160,6 +160,21 @@ try {
           check(`${id} at ${width}px: correct dropdown labels and values`, JSON.stringify(options) === JSON.stringify(expected.map((value, index) => [labels[index], value])));
         }
       }
+      if (page === "kentara-presence.html") {
+        const process = await evaluate(`(() => {
+          const steps = document.querySelector('ol.presence-process');
+          const exclusions = document.querySelector('ul.presence-exclusions');
+          return {
+            steps: steps.children.length,
+            columns: getComputedStyle(steps).gridTemplateColumns.split(' ').length,
+            exclusions: exclusions.children.length,
+            bullet: getComputedStyle(exclusions).listStyleType
+          };
+        })()`);
+        const columns = width <= 400 ? 1 : width <= 959 ? 2 : 4;
+        check(`Presence at ${width}px: four delivery steps flow into ${columns} columns`, process.steps === 4 && process.columns === columns);
+        check(`Presence at ${width}px: scope exclusions use visible bullets`, process.exclusions === 7 && process.bullet === "disc");
+      }
 
       check(`${page} at ${width}px: no horizontal document overflow`, layout.scrollWidth <= width);
       check(`${page} at ${width}px: comfortable CTA targets`, layout.buttons.every((button) => button.height >= 44));

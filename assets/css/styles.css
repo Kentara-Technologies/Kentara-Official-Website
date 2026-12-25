@@ -449,7 +449,6 @@ body.menu-open {
 .home-hero {
   padding-top: calc(var(--space-8) + var(--space-4));
   padding-bottom: 0;
-  background-image: radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--cyan-mist) 36%, transparent), transparent 58%);
 }
 .hero-layout {
   display: grid;
@@ -478,6 +477,12 @@ body.menu-open {
   padding: var(--space-4);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
+}
+.hero-aside,
+.founder-portrait img,
+.lotu-feature,
+.intake-card,
+.presence-deliverables {
   box-shadow: 0 4px 16px color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 .aside-heading {
@@ -767,20 +772,6 @@ summary:hover > span:first-child:not(.service-number) {
 .page-hero .hero-description {
   max-width: 670px;
 }
-.page-about .page-hero {
-  background-image: radial-gradient(
-    ellipse 34rem 22rem at 96% 0%,
-    transparent calc(100% - 1px),
-    color-mix(in srgb, var(--accent-cyan) 14%, transparent) calc(100% - 1px),
-    transparent 100%
-  );
-}
-.page-services .page-hero {
-  background-image: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--bg-tertiary) 55%, transparent));
-}
-.page-presence .page-hero {
-  background-image: radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--cyan-mist) 62%, transparent), transparent 67%);
-}
 .presence-spotlight {
   background-color: color-mix(in srgb, var(--cyan-mist) 24%, var(--bg-primary));
 }
@@ -802,7 +793,23 @@ summary:hover > span:first-child:not(.service-number) {
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
   background: var(--bg-secondary);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+.presence-process {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.presence-terms {
+  margin-top: var(--space-4);
+}
+.presence-exclusions {
+  list-style: disc;
+  margin: 0;
+  padding-inline-start: var(--space-3);
+}
+.presence-exclusions li + li {
+  margin-top: var(--space-1);
+}
+.presence-exclusions li::marker {
+  color: var(--accent-cyan);
 }
 .presence-deliverables li::before {
   display: grid;
@@ -1583,6 +1590,9 @@ summary:hover > span:first-child:not(.service-number) {
   .process-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-5) var(--space-4);
+  }
+  .presence-process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .process-grid p {
     font-size: 14px;

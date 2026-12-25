@@ -1383,6 +1383,13 @@ summary:hover > span:first-child:not(.service-number) {
 .product-preview-grid p { margin-top: 12px; font-size: 16px; }
 .product-preview-grid .product-preview-tagline { font-size: 18px; font-weight: 600; color: var(--text-primary); }
 .product-preview-grid .text-link { margin-top: 16px; }
+.about-products-feature > img {
+  display: block;
+  width: min(160px, 100%);
+  height: auto;
+  margin: 0 auto var(--space-4);
+  object-fit: contain;
+}
 .product-about-link { display: flex; width: fit-content; margin-top: 16px; }
 @media (max-width: 959px) {
   .lotu-feature { grid-template-columns: 1fr; padding: var(--space-4); gap: var(--space-4); }
